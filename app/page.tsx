@@ -1,16 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import CountUpTimer from "./_components/CountUpTimer";
-import {getFeaturedPhotos} from "./_lib/photos";
+import RandomFeaturedPhotos from "./_components/RandomFeaturedPhotos";
+import {getAllPhotos} from "./_lib/photos";
 
 // Church ceremony start, Budapest time (CEST)
 const WEDDING_START = "2026-09-19T15:30:00+02:00";
 
-// Alternating tilt for the featured photo cards
-const TILTS = ["-rotate-2", "rotate-2", "rotate-1", "-rotate-1"];
+// How many random photos the home page shows (re-picked on every visit)
+const FEATURED_COUNT = 5;
 
 export default async function Home() {
-    const featuredPhotos = await getFeaturedPhotos();
+    const photos = await getAllPhotos();
 
     return (
         <div
@@ -105,16 +105,7 @@ export default async function Home() {
                         </div>
                     </div>
 
-                    <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
-                        {featuredPhotos.map(({src, width, height}, i) => (
-                            <Link key={src} href="/gallery"
-                                  className="block mb-6 break-inside-avoid rounded-3xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white">
-                                <Image src={src} width={width} height={height} alt={`Esküvői fotó ${i + 1}`}
-                                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                       className={`w-full rounded-3xl shadow-2xl border-4 border-white transform ${TILTS[i % TILTS.length]} hover:rotate-0 hover:scale-105 transition-transform duration-500`}/>
-                            </Link>
-                        ))}
-                    </div>
+                    <RandomFeaturedPhotos photos={photos} count={FEATURED_COUNT}/>
 
                     <div className="text-center mt-16 mb-4">
                         <div className="relative inline-block">

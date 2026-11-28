@@ -3,13 +3,11 @@
 import Image from "next/image";
 import {useRef, useState} from "react";
 import Filmstrip from "./Filmstrip";
-
-const SWIPE_THRESHOLD_PX = 50;
+import PhotoSlides from "./PhotoSlides";
 
 // Fade used when controls are hidden/shown
 const FADE = "transition-opacity duration-300";
 
-// Prev/next buttons, styled like the site's nav pills
 // Bold chevron, drawn as SVG so it renders the same on every device
 function Chevron({direction}: { direction: "left" | "right" }) {
     return (
@@ -20,13 +18,13 @@ function Chevron({direction}: { direction: "left" | "right" }) {
     );
 }
 
+// Prev/next buttons, styled like the site's nav pills
 const ARROW_BUTTON =
     "absolute top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 text-purple-600 " +
     "border-2 border-pink-300 shadow-xl transition-all hover:bg-pink-500 hover:text-white hover:scale-110 hover:rotate-0";
 
 export default function PhotoGallery({photos}: { photos: string[] }) {
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const touchStartX = useRef<number | null>(null);
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [scrubbing, setScrubbing] = useState(false);
     // "Clean view": hides all controls so only the photo is visible
@@ -68,23 +66,13 @@ export default function PhotoGallery({photos}: { photos: string[] }) {
                     if (e.key === 'ArrowLeft') step(-1);
                     if (e.key === 'ArrowRight') step(1);
                 }}
-                onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-                onTouchEnd={(e) => {
-                    if (touchStartX.current === null) return;
-                    const dx = e.changedTouches[0].clientX - touchStartX.current;
-                    touchStartX.current = null;
-                    if (Math.abs(dx) > SWIPE_THRESHOLD_PX) step(dx < 0 ? 1 : -1);
-                }}
                 className="fixed inset-0 m-0 h-dvh w-dvw max-h-none max-w-none bg-black backdrop:bg-black p-0 text-white"
             >
                 {current !== null && openIndex !== null && (
                     <div className="relative h-full w-full" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-                        <div className={`absolute inset-x-0 top-0 pointer-events-none transition-all duration-300 ${controlsHidden ? 'bottom-0' : 'bottom-24'}`}>
-                            {/* While scrubbing the filmstrip, show the small thumbnail (already
-                                cached) instead of fetching every full-size photo along the way */}
-                            <Image key={current} src={current} alt={`Esküvői fotó ${openIndex + 1}`} fill
-                                   sizes={scrubbing ? "1px" : "100vw"} priority
-                                   className={`object-contain select-none transition-[padding] duration-300 ${controlsHidden ? 'p-0' : 'p-4 md:p-16'}`}/>
+                        <div className={`absolute inset-x-0 top-0 transition-all duration-300 ${controlsHidden ? 'bottom-0' : 'bottom-24'}`}>
+                            <PhotoSlides photos={photos} current={openIndex} onChange={setOpenIndex}
+                                         settled={!scrubbing} padded={!controlsHidden} onBackgroundClick={close}/>
                         </div>
 
                         <div inert={hideable.inert} className={`absolute inset-x-0 bottom-0 pb-4 pt-2 ${FADE} ${hideable.className}`}>
