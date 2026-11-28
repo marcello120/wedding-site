@@ -1,14 +1,14 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import PhotoGallery from "../_components/PhotoGallery";
-import {getAllPhotoSrcs} from "../_lib/photos";
+import GalleryViews from "../_components/GalleryViews";
+import {getAllPhotos} from "../_lib/photos";
 
 export const metadata: Metadata = {
     title: "Galéria | Greti <3 Marci",
 };
 
 export default async function GalleryPage() {
-    const photos = await getAllPhotoSrcs();
+    const photos = await getAllPhotos();
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100"
@@ -32,7 +32,7 @@ export default async function GalleryPage() {
                 </div>
 
                 {photos.length > 0 ? (
-                    <PhotoGallery photos={photos}/>
+                    <GalleryViews photos={photos}/>
                 ) : (
                     <p className="text-center text-2xl font-bold text-purple-600">Hamarosan érkeznek a képek! 📷</p>
                 )}

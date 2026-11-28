@@ -22,11 +22,6 @@ async function listPhotoFiles(): Promise<string[]> {
         .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
 }
 
-/** URLs of every photo, in gallery order. */
-export async function getAllPhotoSrcs(): Promise<string[]> {
-    return (await listPhotoFiles()).map(toSrc);
-}
-
 /**
  * Every photo with its dimensions, in gallery order. Only reads each file's
  * header, so this stays fast with hundreds of photos.
